@@ -66,9 +66,6 @@
 
 - **支付宝**：打开支付宝「扫一扫」，扫描上方收款码即可
 
-## 许可
-
-MIT（保留上游 [Luna_QQbot](https://github.com/wobaiwoziji/Luna_QQbot) 许可）
 
 ## 群内推送和月度任务
 
