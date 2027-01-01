@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+picture/
+scripts/qq-channel.config.json
+scripts/bot.config.json
+runtime/
+dist/

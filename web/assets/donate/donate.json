@@ -1,0 +1,26 @@
+{
+  "intro": "如果春日野穹给你和群友带来了帮助或快乐，欢迎请作者喝杯奶茶。捐赠完全自愿，不影响任何功能使用与后续更新。",
+  "items": [
+    {
+      "type": "qrcode",
+      "label": "支付宝",
+      "image": "/assets/donate/alipay.jpg",
+      "note": "打开支付宝「扫一扫」，或保存图片后从相册识别",
+      "accent": "alipay"
+    },
+    {
+      "type": "qrcode",
+      "label": "微信支付",
+      "image": "/assets/donate/wechat.png",
+      "note": "打开微信「扫一扫」",
+      "accent": "wechat"
+    },
+    {
+      "type": "link",
+      "label": "爱发电",
+      "url": "",
+      "note": "按月赞助支持持续开发",
+      "accent": "afdian"
+    }
+  ]
+}

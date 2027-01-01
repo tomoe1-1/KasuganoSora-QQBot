@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>春日野穹 · QQ 群机器人设置面板</title>
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="layout">
+    <!-- 左侧导航栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-avatar" id="brandAvatar">
+          <img src="/assets/avatar-sora.jpg" alt="春日野穹头像" id="brandAvatarImg" onerror="this.remove()" />
+        </div>
+        <div class="brand-info">
+          <div class="brand-title" id="brandTitle">春日野穹</div>
+          <div class="brand-sub">QQ 群机器人设置中心</div>
+        </div>
+      </div>
+
+      <div class="status-card">
+        <div class="status-row">
+          <span class="dot" id="botStatusDot"></span>
+          <span id="botStatusText">未启动</span>
+        </div>
+        <div class="status-meta" id="botStatusMeta">协议：OneBot v11</div>
+        <div class="status-actions">
+          <button class="btn btn-primary btn-sm" id="btnStartBot">启动机器人</button>
+          <button class="btn btn-danger btn-sm" id="btnStopBot" disabled>停止</button>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="protocol">
+          <span class="nav-icon">🔌</span>
+          <span>QQ 接入协议</span>
+        </button>
+        <button class="nav-item" data-tab="llm">
+          <span class="nav-icon">✨</span>
+          <span>AI 大模型</span>
+        </button>
+        <button class="nav-item" data-tab="features">
+          <span class="nav-icon">⚙️</span>
+          <span>功能与自动任务</span>
+        </button>
+        <button class="nav-item" data-tab="admin">
+          <span class="nav-icon">🛡️</span>
+          <span>群管与自动化</span>
+        </button>
+        <button class="nav-item" data-tab="muse">
+          <span class="nav-icon">🧠</span>
+          <span>Muse 智能体</span>
+          <span class="pill hidden" id="musePendingBadge" style="margin-left: auto; background: #ef4444; color: #fff; font-size: 11px; padding: 1px 7px;">0</span>
+        </button>
+        <button class="nav-item" data-tab="persona">
+          <span class="nav-icon">🎀</span>
+          <span>角色人设模板</span>
+        </button>
+        <button class="nav-item" data-tab="console">
+          <span class="nav-icon">📟</span>
+          <span>运行控制与日志</span>
+        </button>
+        <button class="nav-item nav-donate" data-tab="donate">
+          <span class="nav-icon">❤️</span>
+          <span>捐赠支持</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="cfg-path" id="cfgPathHint">配置路径加载中...</div>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容区 -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">QQ 接入协议与群配置</h1>
+          <p class="page-desc" id="pageDesc">支持 OneBot v11（NapCat / LLOneBot）与 QQ 官方开放平台双协议一键切换</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="unsaved-badge hidden" id="unsavedBadge">有未保存修改</span>
+          <button class="btn btn-ghost" id="btnReload">重新加载</button>
+          <button class="btn btn-primary" id="btnSaveAll">保存配置</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- TAB 1: QQ 接入协议 -->
+        <section class="tab-panel active" id="tab-protocol">
+          <div class="card">
+            <div class="card-head">
+              <h2>选择接入协议</h2>
+              <span class="pill">双协议架构</span>
+            </div>
+            <div class="proto-grid">
+              <label class="proto-card" id="cardOnebot">
+                <input type="radio" name="protocol" value="onebot" checked />
+                <div class="proto-badge">推荐普通 Q 群</div>
+                <div class="proto-name">OneBot v11 协议</div>
+                <p class="proto-desc">搭配 NapCatQQ / LLOneBot / Lagrange 使用，天然收全群消息、免公网图床发图发 GIF、支持 /Q弹 @某人 揉头像。</p>
+              </label>
+              <label class="proto-card" id="cardOfficial">
+                <input type="radio" name="protocol" value="official" />
+                <div class="proto-badge official">官方开放平台</div>
+                <div class="proto-name">QQ 官方 Bot API</div>
+                <p class="proto-desc">使用 QQ 开放平台 AppID + AppSecret，支持原生 Markdown 按钮菜单与周末 QQ 频道自动发帖。</p>
+              </label>
+            </div>
+          </div>
+
+          <!-- OneBot 配置块 -->
+          <div class="card" id="sectionBuiltinProto">
+            <div class="card-head">
+              <h2>内置 NapCatQQ 协议引擎（纯本地免注册 · 零 Auth Token）</h2>
+              <div class="btn-group">
+                <button class="btn btn-primary btn-sm" id="btnProtoStart">启动内置 NapCat</button>
+                <button class="btn btn-danger btn-sm" id="btnProtoStop" disabled>停止引擎</button>
+              </div>
+            </div>
+            <p class="console-hint">已将 <strong>NapCatQQ v4.18.42</strong> 直接内置到本软件（<code>runtime/napcat/</code>）并预配好 OneBot 11（<code>3001</code> / <code>3000</code> 端口）。<strong>完全无需去任何网站注册、无需微信认证、无需 Auth Token</strong>，只用手机 QQ 小号扫码登录即可！</p>
+
+            <div class="proto-engine-status" id="protoEngineStatusBox">
+              <div class="status-row">
+                <span class="dot" id="protoStatusDot"></span>
+                <span id="protoStatusText">检测内置 NapCat 状态中...</span>
+              </div>
+              <div class="status-meta" id="protoAccountMeta" style="margin: 4px 0 0;">账号：未登录</div>
+            </div>
+
+            <div class="qr-panel">
+              <div class="qr-box" id="protoQrBox">
+                <img id="protoQrImg" class="hidden" alt="QQ 扫码登录二维码" />
+                <div class="qr-placeholder" id="protoQrPlaceholder">启动内置 NapCat 后<br />点击右侧「获取二维码」扫码</div>
+              </div>
+              <div class="qr-actions">
+                <div class="qr-title">纯本地 QQ 小号扫码登录</div>
+                <p class="qr-desc">第 1 步：点右上角「启动内置 NapCat」（如已运行可跳过）；<br />第 2 步：等 3 秒点「获取 / 刷新二维码」，拿你的机器人 QQ 小号手机扫码授权；<br />登录成功后 OneBot 11（3001 / 3000 端口）自动就绪，春日野穹 5 秒内自动上线！</p>
+                <div class="btn-group" style="margin-top: 10px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" id="btnFetchQr">获取 / 刷新二维码</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btnRefreshProto">刷新状态</button>
+                  <a class="btn btn-ghost btn-sm hidden" id="linkNapcatWeb" href="#" target="_blank" rel="noopener noreferrer">打开 NapCat 详情页</a>
+                </div>
+                <div class="test-result hidden" id="protoMsgBox" style="margin-top: 10px;"></div>
+              </div>
+            </div>
+
+            <details class="proto-log-details">
+              <summary>查看内置 NapCat 实时日志</summary>
+              <pre class="log-viewer proto-log-viewer" id="protoLogViewer">等待引擎启动...</pre>
+            </details>
+          </div>
+
+          <div class="card" id="sectionOnebot">
+            <div class="card-head">
+              <h2>OneBot v11 连接参数（自动对接上方内置引擎）</h2>
+              <button class="btn btn-outline btn-sm" id="btnTestOnebot">测试连通性</button>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="obWsUrl">正向 WebSocket 地址 (wsUrl) <span class="req">*</span></label>
+                <input type="text" id="obWsUrl" placeholder="ws://127.0.0.1:3001" />
+                <small>在 NapCat 网络配置中开启「WebSocket 服务器」后的地址。</small>
+              </div>
+              <div class="field">
+                <label for="obHttpUrl">HTTP API 地址 (httpUrl，可选)</label>
+                <input type="text" id="obHttpUrl" placeholder="http://127.0.0.1:3000" />
+                <small>留空时会自动通过 WebSocket 发送 API 请求。</small>
+              </div>
+              <div class="field">
+                <label for="obToken">Access Token（若协议端未设鉴权可留空）</label>
+                <div class="input-eye">
+                  <input type="password" id="obToken" placeholder="选填" autocomplete="off" />
+                  <button type="button" class="eye-btn" data-target="obToken">显示</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="obSelfId">机器人自身 QQ 号（可选，连接后自动获取）</label>
+                <input type="text" id="obSelfId" placeholder="自动识别" />
+              </div>
+            </div>
+            <div class="test-result hidden" id="onebotTestResult"></div>
+          </div>
+
+          <!-- QQ 官方配置块 -->
+          <div class="card hidden" id="sectionOfficial">
+            <div class="card-head">
+              <h2>QQ 官方开放平台凭证</h2>
+              <span class="pill">支持频道发帖</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="offAppId">AppID <span class="req">*</span></label>
+                <input type="text" id="offAppId" placeholder="YOUR_APP_ID" />
+              </div>
+              <div class="field">
+                <label for="offSecret">AppSecret / clientSecret <span class="req">*</span></label>
+                <div class="input-eye">
+                  <input type="password" id="offSecret" placeholder="YOUR_CLIENT_SECRET" autocomplete="off" />
+                  <button type="button" class="eye-btn" data-target="offSecret">显示</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="forumGuildId">QQ 频道 Guild ID（可选）</label>
+                <input type="text" id="forumGuildId" placeholder="仅频道发帖需要" />
+              </div>
+              <div class="field">
+                <label for="forumImageChannelId">美图子频道 ID（可选）</label>
+                <input type="text" id="forumImageChannelId" placeholder="周六日 09:00 / 16:00" />
+              </div>
+              <div class="field">
+                <label for="forumMemeChannelId">梗图子频道 ID（可选）</label>
+                <input type="text" id="forumMemeChannelId" placeholder="周六日 12:30" />
+              </div>
+              <div class="field">
+                <label for="forumCommentChannelIds">自动评论子频道 ID（逗号分隔，可选）</label>
+                <input type="text" id="forumCommentChannelIds" placeholder="id1, id2" />
+              </div>
+              <div class="field">
+                <label for="cloudbaseEnv">CloudBase 环境 ID（可选）</label>
+                <input type="text" id="cloudbaseEnv" placeholder="用于频道发帖图片转存" />
+              </div>
+              <div class="field">
+                <label for="cloudbaseDomain">CloudBase 托管域名（可选）</label>
+                <input type="text" id="cloudbaseDomain" placeholder="https://xxx.tcloudbaseapp.com" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 群与特权身份配置 -->
+          <div class="card">
+            <div class="card-head">
+              <h2>群号与特权身份绑定</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="groupId">主群 ID（OneBot 填 QQ 群号 / 官方填群 openid）</label>
+                <input type="text" id="groupId" placeholder="例如：123456789" />
+              </div>
+              <div class="field">
+                <label for="ownerUserId">特权用户 ID（「哥哥」的 QQ 号或 openid）</label>
+                <input type="text" id="ownerUserId" placeholder="例如：987654321" />
+                <small>该用户会被穹核验为「哥哥」，免冷却、可撤回消息，且其他人冒充会被拆穿。</small>
+              </div>
+              <div class="field">
+                <label for="extraGroupIds">其他监听/自动任务群（逗号或换行分隔，可选）</label>
+                <textarea id="extraGroupIds" rows="2" placeholder="多个群号用逗号或换行分隔"></textarea>
+              </div>
+              <div class="field">
+                <label for="testGroupIds">测试群 ID（逗号或换行分隔，可选）</label>
+                <textarea id="testGroupIds" rows="2" placeholder="可选"></textarea>
+              </div>
+            </div>
+            <div class="discovered-box hidden" id="discoveredGroupsBox">
+              <div class="discovered-title">已自动发现的群（点击填入主群 ID）：</div>
+              <div class="chip-list" id="discoveredGroupsList"></div>
+            </div>
+            <div class="discovered-box hidden" id="discoveredUsersBox">
+              <div class="discovered-title">已自动发现的成员（QQ 官方模式下请点此填入 32 位 openid 作为「哥哥」ID，不要填数字 QQ 号）：</div>
+              <div class="chip-list" id="discoveredUsersList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: AI 大模型 -->
+        <section class="tab-panel" id="tab-llm">
+          <div class="card">
+            <div class="card-head">
+              <h2>OpenAI 兼容大模型配置</h2>
+              <button class="btn btn-outline btn-sm" id="btnTestLlm">测试模型连通性</button>
+            </div>
+
+            <div class="preset-bar">
+              <span class="preset-label">快捷填充服务商：</span>
+              <button type="button" class="chip-btn" data-preset="deepseek">DeepSeek</button>
+              <button type="button" class="chip-btn" data-preset="openai">OpenAI</button>
+              <button type="button" class="chip-btn" data-preset="siliconflow">硅基流动</button>
+              <button type="button" class="chip-btn" data-preset="gemini">Gemini 兼容</button>
+              <button type="button" class="chip-btn" data-preset="ollama">本地 Ollama</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field full">
+                <label for="llmApiUrl">Chat Completions API 地址 <span class="req">*</span></label>
+                <input type="text" id="llmApiUrl" placeholder="https://api.deepseek.com/chat/completions" />
+              </div>
+              <div class="field">
+                <label for="llmApiKey">API Key</label>
+                <div class="input-eye">
+                  <input type="password" id="llmApiKey" placeholder="sk-..." autocomplete="off" />
+                  <button type="button" class="eye-btn" data-target="llmApiKey">显示</button>
+                </div>
+                <small>留空时自动尝试读取下方环境变量。</small>
+              </div>
+              <div class="field">
+                <label for="llmApiKeyEnv">备用环境变量名</label>
+                <input type="text" id="llmApiKeyEnv" placeholder="DEEPSEEK_API_KEY" />
+              </div>
+              <div class="field">
+                <label for="llmModel">主对话模型 (model)</label>
+                <input type="text" id="llmModel" placeholder="deepseek-chat" />
+              </div>
+              <div class="field">
+                <label for="llmFastModel">轻量快响模型 (fastModel)</label>
+                <input type="text" id="llmFastModel" placeholder="deepseek-chat" />
+                <small>用于简单打招呼、提醒解析、记忆摘要等轻量请求。</small>
+              </div>
+              <div class="field">
+                <label for="llmVisionModel">看图识图模型 (visionModel)</label>
+                <input type="text" id="llmVisionModel" placeholder="支持多模态图片的模型名" />
+                <small>当群友发图问穹时调用（如 gpt-4o-mini / Qwen2.5-VL / gemini-2.5-flash）。</small>
+              </div>
+              <div class="field">
+                <label for="llmTimeout">请求超时（秒）</label>
+                <input type="number" id="llmTimeout" min="5" max="120" value="30" />
+              </div>
+            </div>
+            <div class="test-result hidden" id="llmTestResult"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>实时联网搜索引擎（查「最新」增强）</h2>
+              <button class="btn btn-outline btn-sm" id="btnTestSearch">测试联网搜索</button>
+            </div>
+            <p class="console-hint">
+              默认<strong>免配置即可用</strong>：查「最新/官宣/近期」时自动融合 <strong>B 站官方号 + 近 N 天高播一手实测 + 网页检索</strong>，按真实发布日期从新到旧重排并硬过滤半年以上陈年 SEO 旧文。如需更强全网新闻/官方公告覆盖，可填入 <strong>博查 AI Search</strong>（国内中文推荐）或 <strong>Tavily / Serper / 自建 SearXNG</strong>。
+            </p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="searchProvider">搜索引擎模式</label>
+                <select id="searchProvider">
+                  <option value="auto">自动识别（填 Key 走专业源，留空走免费多源）</option>
+                  <option value="builtin">内置免费多源（B站官方+近N天实测+360+日期硬过滤）</option>
+                  <option value="bocha">博查 AI Search（中文实时新闻/攻略推荐）</option>
+                  <option value="tavily">Tavily Search（全网+新闻实时搜索）</option>
+                  <option value="serper">Serper / Google（支持 Google 时效过滤）</option>
+                  <option value="searxng">自建 SearXNG 实例</option>
+                </select>
+                <small id="searchProviderHint">留空 API Key 时直接启用内置免费多源时效检索，无需额外注册。</small>
+              </div>
+              <div class="field">
+                <label for="searchFreshnessDays">「最新」优先时效窗口（天）</label>
+                <input type="number" id="searchFreshnessDays" min="3" max="60" value="14" />
+                <small>查「最新/刚出」时优先检索最近 N 天内的官方动态与高播实测（默认 14 天）。</small>
+              </div>
+              <div class="field">
+                <label for="searchApiKey">搜索 API Key（可选）</label>
+                <div class="input-eye">
+                  <input type="password" id="searchApiKey" placeholder="留空则使用免费多源；博查 / Tavily / Serper Key" autocomplete="off" />
+                  <button type="button" class="eye-btn" data-target="searchApiKey">显示</button>
+                </div>
+                <small>博查：open.bochaai.com ｜ Tavily：app.tavily.com（每月免费额度）。</small>
+              </div>
+              <div class="field">
+                <label for="searchApiKeyEnv">备用搜索环境变量名（可选）</label>
+                <input type="text" id="searchApiKeyEnv" placeholder="BOCHA_API_KEY / TAVILY_API_KEY" />
+              </div>
+              <div class="field">
+                <label for="searchEndpoint">SearXNG 接口地址（仅自建模式）</label>
+                <input type="text" id="searchEndpoint" placeholder="http://127.0.0.1:8080/search" />
+              </div>
+              <div class="field">
+                <label for="searchTestQuery">快速测试关键词</label>
+                <input type="text" id="searchTestQuery" value="阴阳师 最新式神" placeholder="输入测试词后点右上角测试" />
+              </div>
+            </div>
+            <pre class="test-result hidden" id="searchTestResult" style="white-space: pre-wrap; font-family: inherit;"></pre>
+          </div>
+        </section>
+
+        <!-- TAB 3: 功能与自动任务 -->
+        <section class="tab-panel" id="tab-features">
+          <div class="card" id="officialDiagCard">
+            <div class="card-head">
+              <h2>QQ 官方群权限与功能体检</h2>
+              <button class="btn btn-outline btn-sm" id="btnDiagnoseOfficial">一键体检群权限</button>
+            </div>
+            <p class="console-hint">修改下方开关并点击「保存配置」后将<strong>热生效</strong>（无需重启机器人）。如果自动任务、晚安、提醒或聊天总结没反应，点右上角体检按钮可立刻定位是否是 QQ 群权限未开。</p>
+            <pre class="test-result hidden" id="officialDiagResult" style="white-space: pre-wrap; font-family: inherit;"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>功能与自动任务开关</h2>
+            </div>
+            <div class="toggle-grid">
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">主动插话</div>
+                  <div class="toggle-desc">08:00–22:30 浏览近期群聊，有兴趣时自然接一句</div>
+                </div>
+                <input type="checkbox" class="switch" id="swProactive" />
+              </label>
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">B 站主题分享</div>
+                  <div class="toggle-desc">10:00–23:00 按群分享。群内 @机器人 发送「B站推送主题：阴阳师 攻略」，未设置或无匹配时跳过</div>
+                </div>
+                <input type="checkbox" class="switch" id="swBili" />
+              </label>
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">每日晚安</div>
+                  <div class="toggle-desc">每晚 22:30 在群里发送角色晚安问候</div>
+                </div>
+                <input type="checkbox" class="switch" id="swGoodnight" />
+              </label>
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">节日祝福</div>
+                  <div class="toggle-desc">每天 09:00 检查公历与农历节日并送祝福</div>
+                </div>
+                <input type="checkbox" class="switch" id="swHoliday" />
+              </label>
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">新人迎新</div>
+                  <div class="toggle-desc">新群友入群或首次发言时用角色口吻打招呼</div>
+                </div>
+                <input type="checkbox" class="switch" id="swWelcome" />
+              </label>
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">定时提醒全员可用</div>
+                  <div class="toggle-desc">关闭后仅特权身份（「哥哥」）可以设置群提醒</div>
+                </div>
+                <input type="checkbox" class="switch" id="swReminderAll" />
+              </label>
+              <label class="toggle-item warn-item">
+                <div>
+                  <div class="toggle-title">暂停机器人全部回复（热开关）</div>
+                  <div class="toggle-desc">开启后立刻静音（不需重启），仍继续记录聊天日志</div>
+                </div>
+                <input type="checkbox" class="switch" id="swPause" />
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>活跃窗口与细节参数</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="winStart">被动接话开始时间</label>
+                <input type="time" id="winStart" value="08:00" />
+              </div>
+              <div class="field">
+                <label for="winEnd">被动接话结束时间</label>
+                <input type="time" id="winEnd" value="22:30" />
+              </div>
+              <div class="field">
+                <label for="helpUrl">帮助附带说明链接（可选）</label>
+                <input type="text" id="helpUrl" placeholder="留空不发外链" />
+              </div>
+              <div class="field">
+                <label for="maxChars">单条回复最大字数限制</label>
+                <input type="number" id="maxChars" min="100" max="4000" value="1500" />
+              </div>
+              <div class="field">
+                <label for="proactiveExclude">主动插话排除群（逗号分隔，可选）</label>
+                <input type="text" id="proactiveExclude" placeholder="不希望主动插话的群号" />
+              </div>
+              <div class="field">
+                <label for="biliGroups">B 站分享指定群（逗号分隔，留空为全部群）</label>
+                <input type="text" id="biliGroups" placeholder="留空则按默认策略" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: 角色人设模板 -->
+        <section class="tab-panel" id="tab-persona">
+          <div class="card">
+            <div class="card-head">
+              <h2>角色模板与头像</h2>
+              <button class="btn btn-primary btn-sm" id="btnSavePersona">仅保存角色模板</button>
+            </div>
+            <div class="avatar-preview-bar">
+              <img src="/assets/avatar-sora.jpg" alt="春日野穹头像" class="avatar-preview-img" />
+              <div class="avatar-preview-info">
+                <div class="avatar-preview-title">当前角色头像（春日野穹）</div>
+                <div class="avatar-preview-sub">1:1 高清立绘头像，可直接下载设为 QQ 机器人头像，文件路径：persona/avatar-sora.jpg</div>
+                <div class="btn-group" style="margin-top: 10px;">
+                  <a class="btn btn-outline btn-sm" href="/assets/avatar-sora.jpg" download="kasugano-sora-avatar.jpg">下载高清头像</a>
+                  <a class="btn btn-ghost btn-sm" href="/assets/avatar-sora.jpg" target="_blank" rel="noopener noreferrer">新窗口查看大图</a>
+                </div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="personaDirSelect">当前生效人设目录 (personaDir)</label>
+                <select id="personaDirSelect"></select>
+                <small>切换后记得点击右上角「保存配置」使主配置指向该目录。</small>
+              </div>
+              <div class="field">
+                <label for="pSpecialLabel">特权身份称呼（对应 ownerUserId）</label>
+                <input type="text" id="pSpecialLabel" placeholder="哥哥" />
+              </div>
+              <div class="field">
+                <label for="pBotName">角色简称 (botName)</label>
+                <input type="text" id="pBotName" placeholder="穹" />
+              </div>
+              <div class="field">
+                <label for="pFullName">角色全名 (fullName)</label>
+                <input type="text" id="pFullName" placeholder="春日野穹" />
+              </div>
+              <div class="field">
+                <label for="pBrandName">卡片落款名 (brandName)</label>
+                <input type="text" id="pBrandName" placeholder="穹的小窝" />
+              </div>
+              <div class="field">
+                <label for="pAliases">提及唤醒别名（逗号分隔）</label>
+                <input type="text" id="pAliases" placeholder="穹, 穹妹, 春日野穹, 小穹, sora" />
+              </div>
+              <div class="field">
+                <label for="pChatCmd">对话指令 (chatCommand)</label>
+                <input type="text" id="pChatCmd" placeholder="/穹" />
+              </div>
+              <div class="field">
+                <label for="pMemeCmd">三段表情趣味指令 (memeCommand)</label>
+                <input type="text" id="pMemeCmd" placeholder="/对着穹发电" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>系统人设 (persona.txt) 与背景速查 (lore.txt)</h2>
+            </div>
+            <div class="field full">
+              <label for="pPersonaTxt">系统人设提示词（persona.txt）</label>
+              <textarea id="pPersonaTxt" rows="10" class="code-area"></textarea>
+            </div>
+            <div class="field full" style="margin-top: 16px;">
+              <label for="pLoreTxt">背景设定速查（lore.txt，问到作品设定时注入）</label>
+              <textarea id="pLoreTxt" rows="6" class="code-area"></textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>常用台词定制</h2>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="pGoodnightLines">晚安语录（每行一条，随机抽取）</label>
+                <textarea id="pGoodnightLines" rows="5"></textarea>
+              </div>
+              <div class="field">
+                <label for="pGoodnightTail">晚安结尾特别寄语（留空不拼接）</label>
+                <input type="text" id="pGoodnightTail" placeholder="哥哥也早点休息，别熬太晚。" />
+                <label for="pImpersonationReply" style="margin-top: 12px;">拆穿冒充台词</label>
+                <input type="text" id="pImpersonationReply" placeholder="……别开玩笑了，你才不是哥哥。" />
+                <label for="pProbeReply" style="margin-top: 12px;">拦截套提示词台词</label>
+                <input type="text" id="pProbeReply" placeholder="……你在说什么奇怪的话，好讨厌。" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4.5: 群管与自动化中心 -->
+        <section class="tab-panel" id="tab-admin">
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label">今日大模型调用</div>
+              <div class="stat-val" id="statTodayCalls">-</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">今日消耗 Tokens</div>
+              <div class="stat-val" id="statTodayTokens">-</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">近 7 天 Tokens</div>
+              <div class="stat-val" id="statWeekTokens">-</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">运行中周期任务</div>
+              <div class="stat-val" id="statTaskCount">-</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>实时群成员等级分布 &amp; 规则一键备份</h2>
+              <div class="btn-group">
+                <button type="button" class="btn btn-outline btn-sm" id="btnLoadMembers">刷新成员分布</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnExportBackup">导出规则备份</button>
+                <input type="file" id="admBackupFile" accept=".json,application/json" class="hidden" />
+                <button type="button" class="btn btn-outline btn-sm" id="btnImportBackup">导入恢复</button>
+              </div>
+            </div>
+            <div id="admMemberSummary" class="member-summary-box">
+              <div class="empty-hint">切换至此页面会自动拉取实时成员等级分布（不会往群里发消息）。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>入群审批规则 &amp; 掉线联启运维</h2>
+              <div class="btn-group">
+                <button type="button" class="btn btn-outline btn-sm" id="btnTestAlert">测试掉线提醒</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnSaveAdminRules">保存群管规则</button>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="admMinQQLevel">入群最低 QQ 账号等级门槛（0 为不限）</label>
+                <input type="number" id="admMinQQLevel" min="0" max="300" placeholder="例如：45" />
+                <small>低于此 QQ 等级申请入群将自动拒绝。</small>
+              </div>
+              <div class="field">
+                <label for="admHideQQPolicy">对方隐藏 QQ 等级时的处理策略</label>
+                <select id="admHideQQPolicy">
+                  <option value="ask_owner">提醒哥哥人工确认（推荐，防误拒）</option>
+                  <option value="auto_reject">直接自动拒绝入群</option>
+                </select>
+                <small>仅在设置了 QQ 等级门槛 &gt; 0 时生效。</small>
+              </div>
+              <div class="field">
+                <label for="admKeywords">自动通过验证关键词（逗号或空格分隔）</label>
+                <input type="text" id="admKeywords" placeholder="例如：阴阳师" />
+                <small>留空表示开启自动审批时，只要满足等级门槛即全部放行。</small>
+              </div>
+              <div class="field">
+                <label class="toggle-item" style="margin-top: 6px;">
+                  <div>
+                    <div class="toggle-title">开启加群自动通过审批</div>
+                    <div class="toggle-desc">满足等级门槛且命中关键词时自动同意进群</div>
+                  </div>
+                  <input type="checkbox" class="switch" id="admAutoApprove" />
+                </label>
+              </div>
+              <div class="field">
+                <label class="toggle-item" style="margin-top: 6px;">
+                  <div>
+                    <div class="toggle-title">打开面板自动联启 NapCat + 穹</div>
+                    <div class="toggle-desc">双击「启动设置面板.bat」或开机自启时一键全部拉起</div>
+                  </div>
+                  <input type="checkbox" class="switch" id="admAutoStartAll" />
+                </label>
+              </div>
+              <div class="field">
+                <label class="toggle-item">
+                  <div>
+                    <div class="toggle-title">小号掉线 Windows 桌面弹窗告警</div>
+                    <div class="toggle-desc">检测到 QQ 小号掉线超过 90 秒立刻桌面提醒</div>
+                  </div>
+                  <input type="checkbox" class="switch" id="admDesktopAlert" />
+                </label>
+              </div>
+              <div class="field">
+                <label for="admWebhookUrl">掉线告警 Webhook 地址（可选）</label>
+                <input type="text" id="admWebhookUrl" placeholder="钉钉 / 飞书 / 企业微信 / Server酱等 Webhook URL" />
+                <small>留空则仅使用本机桌面通知。</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>当前待审批入群申请</h2>
+              <button type="button" class="btn btn-outline btn-sm" id="btnRefreshAdmin">刷新数据</button>
+            </div>
+            <div id="admPendingList" class="admin-list">
+              <div class="empty-hint">加载中...</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>周期定时群管任务</h2>
+              <span class="pill">重启不丢失</span>
+            </div>
+            <div id="admTaskList" class="admin-list" style="margin-bottom: 18px;">
+              <div class="empty-hint">暂无周期任务</div>
+            </div>
+            <div class="sub-box">
+              <div class="sub-box-title">新增周期任务</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="newTaskAction">任务类型</label>
+                  <select id="newTaskAction">
+                    <option value="cleanup">自动清理低等级/潜水成员</option>
+                    <option value="level_report">定时汇报群成员等级</option>
+                    <option value="announce">定时群公告 / 提醒播报</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="newTaskFreq">执行频率</label>
+                  <select id="newTaskFreq">
+                    <option value="weekly">每周一次</option>
+                    <option value="monthly">每月一次</option>
+                    <option value="daily">每天一次</option>
+                  </select>
+                </div>
+                <div class="field hidden" id="wrapTaskMonthday">
+                  <label for="newTaskMonthday">每月几号（0 为月底，缺少该日则跳过）</label>
+                  <input id="newTaskMonthday" type="number" min="0" max="31" value="1" />
+                </div>
+                <div class="field" id="wrapTaskWeekday">
+                  <label for="newTaskWeekday">星期几</label>
+                  <select id="newTaskWeekday">
+                    <option value="6">周日（每周天）</option>
+                    <option value="0">周一</option>
+                    <option value="1">周二</option>
+                    <option value="2">周三</option>
+                    <option value="3">周四</option>
+                    <option value="4">周五</option>
+                    <option value="5">周六</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="newTaskTime">执行时间</label>
+                  <input type="time" id="newTaskTime" value="23:59" />
+                </div>
+                <div class="field task-cleanup-only">
+                  <label for="newTaskExactLv">精确群聊等级 LV（如 0，留空不限）</label>
+                  <input type="number" id="newTaskExactLv" min="0" max="100" value="0" />
+                </div>
+                <div class="field task-cleanup-only">
+                  <label for="newTaskMinDays">至少未发言天数（留空不限）</label>
+                  <input type="number" id="newTaskMinDays" min="1" max="365" placeholder="例如：30" />
+                </div>
+                <div class="field full hidden" id="wrapTaskAnnounce">
+                  <label for="newTaskText">定时播报内容</label>
+                  <input type="text" id="newTaskText" placeholder="例如：大家记得打道馆和逢魔哦~" />
+                </div>
+              </div>
+              <div class="btn-group" style="margin-top: 14px;">
+                <button type="button" class="btn btn-outline btn-sm task-cleanup-only" id="btnPreviewTask">预览命中名单（不踢人）</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnCreateTask">添加周期任务</button>
+              </div>
+              <div class="test-result hidden" id="taskPreviewResult" style="margin-top: 10px;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>群内自动防广告风控</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="btnSaveGuard">保存防广告规则</button>
+            </div>
+            <p class="console-hint">哥哥、群主与群管理员 100% 豁免；自动拦截普通成员的违禁广告词、低等级外链引流及疑似推广二维码图片。</p>
+            <div class="form-grid">
+              <div class="field">
+                <label class="toggle-item">
+                  <div>
+                    <div class="toggle-title">开启群内防广告风控</div>
+                    <div class="toggle-desc">实时扫描普通成员发言与低等级发图</div>
+                  </div>
+                  <input type="checkbox" class="switch" id="guardEnabled" />
+                </label>
+              </div>
+              <div class="field">
+                <label class="toggle-item">
+                  <div>
+                    <div class="toggle-title">命中后自动撤回消息</div>
+                    <div class="toggle-desc">需确保穹拥有本群管理员权限</div>
+                  </div>
+                  <input type="checkbox" class="switch" id="guardAutoRecall" />
+                </label>
+              </div>
+              <div class="field">
+                <label class="toggle-item">
+                  <div>
+                    <div class="toggle-title">拦截低等级成员推广二维码图片</div>
+                    <div class="toggle-desc">纯本地检测 3 个二维码回字定位标，零额外依赖</div>
+                  </div>
+                  <input type="checkbox" class="switch" id="guardBlockQr" />
+                </label>
+              </div>
+              <div class="field">
+                <label class="toggle-item">
+                  <div>
+                    <div class="toggle-title">拦截后通知哥哥并写审计日志</div>
+                    <div class="toggle-desc">不复述广告原文，只通报违规者与处置结果</div>
+                  </div>
+                  <input type="checkbox" class="switch" id="guardNotifyOwner" />
+                </label>
+              </div>
+              <div class="field">
+                <label for="guardMuteMinutes">违规自动禁言时长（分钟，0 为只撤回不禁言）</label>
+                <input type="number" id="guardMuteMinutes" min="0" max="43200" value="10" />
+              </div>
+              <div class="field">
+                <label for="guardLinkMaxLv">外链 / 二维码拦截等级上限（LV ≤ 此值，-1 关闭）</label>
+                <input type="number" id="guardLinkMaxLv" min="-1" max="100" value="2" />
+                <small>默认仅限制 LV0~LV2 萌新发非白名单外链与二维码，老群友不受影响。</small>
+              </div>
+              <div class="field full">
+                <label for="guardBannedKeywords">违禁广告关键词（逗号或换行分隔）</label>
+                <textarea id="guardBannedKeywords" rows="3" placeholder="兼职刷单, 日赚, 代充返利, 卖号收号..."></textarea>
+              </div>
+              <div class="field full">
+                <label for="guardSafeDomains">允许放行的白名单域名（逗号分隔，不会误伤攻略/视频）</label>
+                <input type="text" id="guardSafeDomains" placeholder="bilibili.com, b23.tv, yys.163.com, nga.cn" />
+              </div>
+            </div>
+            <div class="sub-box" style="margin-top: 14px;">
+              <div class="sub-box-title">风控规则模拟测试（不发群、不踢人）</div>
+              <div class="guard-test-row">
+                <input type="text" id="guardTestText" placeholder="输入测试消息，如：兼职刷单日赚300 或 https://spam.example.com" />
+                <input type="number" id="guardTestLv" min="0" max="100" value="0" style="width: 96px;" title="模拟成员群等级" />
+                <button type="button" class="btn btn-outline btn-sm" id="btnTestGuard">测试拦截</button>
+              </div>
+              <div class="test-result hidden" id="guardTestResult" style="margin-top: 10px;"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>群知识库 &amp;《阴阳师》萌新专属 FAQ</h2>
+              <span class="pill">命中才注入 · 省 Token</span>
+            </div>
+            <p class="console-hint">群友提问命中知识库或模型调用 <code>search_group_knowledge</code> 工具时，穹会优先据此用自己的口吻准确回答，不再胡编乱造。</p>
+            <div class="guard-test-row" style="margin-bottom: 14px;">
+              <input type="text" id="faqSearchInput" placeholder="测试检索问题，如：新手先练什么式神 / 魂土怎么刷 / 什么是招财头" />
+              <button type="button" class="btn btn-outline btn-sm" id="btnSearchFaq">测试检索</button>
+            </div>
+            <div class="test-result hidden" id="faqSearchResult" style="margin-bottom: 14px;"></div>
+
+            <div id="admFaqList" class="admin-list" style="margin-bottom: 16px;">
+              <div class="empty-hint">加载中...</div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title" id="faqFormTitle">新增 / 编辑知识库条目</div>
+              <input type="hidden" id="faqEditId" value="" />
+              <div class="form-grid">
+                <div class="field">
+                  <label for="faqCategory">分类标签</label>
+                  <input type="text" id="faqCategory" placeholder="如：新手开荒 / 御魂攻略 / 群规" value="阴阳师FAQ" />
+                </div>
+                <div class="field">
+                  <label for="faqTitle">条目标题</label>
+                  <input type="text" id="faqTitle" placeholder="如：逢魔之时首领御魂怎么搭配" />
+                </div>
+                <div class="field full">
+                  <label for="faqKeywords">触发关键词（逗号或空格分隔）</label>
+                  <input type="text" id="faqKeywords" placeholder="如：逢魔, 荒骷髅, 土蜘蛛, 歌伎, 首领御魂" />
+                </div>
+                <div class="field full">
+                  <label for="faqAnswer">准确参考答案</label>
+                  <textarea id="faqAnswer" rows="4" placeholder="填写希望穹参考的准确攻略或群规内容..."></textarea>
+                </div>
+              </div>
+              <div class="btn-group" style="margin-top: 12px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btnSaveFaq">保存条目</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnResetFaqForm">清空重置</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>春日野穹专属表情包库（表情包/）</h2>
+              <div class="btn-group">
+                <input type="file" id="admStickerFile" accept="image/*" multiple class="hidden" />
+                <button type="button" class="btn btn-primary btn-sm" id="btnUploadSticker">选择图片上传</button>
+              </div>
+            </div>
+            <p class="console-hint">聊天时穹会自动按情绪配发对应表情包，发 <code>/表情包</code> 也会从这里随机挑选。上传的图片会自动缩放至 512px 以内。</p>
+            <div id="stickerDropzone" class="dropzone">把图片 / GIF 直接拖拽到这里，或点击上方按钮批量上传到穹的表情包库</div>
+            <div id="admStickerGrid" class="sticker-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>群管操作审计日志</h2>
+              <span class="pill">最近 30 条</span>
+            </div>
+            <div id="admAuditList" class="audit-list">
+              <div class="empty-hint">暂无群管操作记录</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB MUSE: Muse 自主智能体工作台 -->
+        <section class="tab-panel" id="tab-muse">
+          <div class="card">
+            <div class="card-head">
+              <h2>Muse 自主智能体总览与模式开关</h2>
+              <div class="btn-group">
+                <button class="btn btn-outline btn-sm" id="btnPreviewBrief">预览今日简报</button>
+                <button class="btn btn-outline btn-sm" id="btnRefreshMuse">刷新工作台</button>
+              </div>
+            </div>
+            <p class="console-hint">
+              融合 <strong>Meta Muse 自主执行模式</strong>（私聊专属助理、后台长任务、持续盯梢、计划审批双轨、深度人物档案、多线程专题、每日早报）与 <strong>语音收发 / MCP 工具生态</strong>。修改下方开关或语音/MCP 配置后点击右上角「保存配置」即刻生效。
+            </p>
+            <div class="form-grid" style="margin-bottom: 14px;">
+              <div class="field">
+                <label>待审批计划单 / 后台任务 / 活跃盯梢 / 人物记忆 / 专题</label>
+                <div class="pill" id="museStatsBar">加载中...</div>
+              </div>
+              <div class="field">
+                <label for="musePrivateMode">QQ 私聊个人助理模式</label>
+                <select id="musePrivateMode">
+                  <option value="owner">仅允许哥哥私聊（推荐：可私聊建任务/盯梢/远程审批群计划）</option>
+                  <option value="all">允许所有好友私聊</option>
+                  <option value="off">关闭私聊响应（仅限群聊）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="museMorningTime">每日早报定时推送时间</label>
+                <input type="time" id="museMorningTime" value="08:30" />
+              </div>
+              <div class="field">
+                <label for="museQuietStart">盯梢夜间静默时段（静默期暂存、早起汇总）</label>
+                <div class="btn-group">
+                  <input type="time" id="museQuietStart" value="23:00" />
+                  <span>至</span>
+                  <input type="time" id="museQuietEnd" value="08:00" />
+                </div>
+              </div>
+            </div>
+            <div class="toggle-grid">
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">启用 Muse 自主智能体模式</div>
+                  <div class="toggle-desc">支持后台长任务、持续盯梢、计划审批与多线程 #专题</div>
+                </div>
+                <input type="checkbox" class="switch" id="swMuseEnabled" checked />
+              </label>
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">自动提炼深度人物记忆档案</div>
+                  <div class="toggle-desc">后台低开销记住哥哥和群友的偏好、习惯与约定（可随时查删）</div>
+                </div>
+                <input type="checkbox" class="switch" id="swMuseAutoMemory" checked />
+              </label>
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">AI 高危写操作走「计划 + 审批」</div>
+                  <div class="toggle-desc">踢人、批量清理、全员禁言、定时清理与 confirm 级 MCP 均先出 #Pxx 计划单</div>
+                </div>
+                <input type="checkbox" class="switch" id="swMusePlanApproval" checked />
+              </label>
+              <label class="toggle-item">
+                <div>
+                  <div class="toggle-title">开启每日个人早报（Morning Brief）</div>
+                  <div class="toggle-desc">每天定时汇总记忆城市天气、今日提醒、约定待办与盯梢动态（优先私聊发给哥哥）</div>
+                </div>
+                <input type="checkbox" class="switch" id="swMuseMorningBrief" />
+              </label>
+            </div>
+            <pre class="test-result hidden" id="museBriefPreview" style="white-space: pre-wrap; font-family: inherit;"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>「计划 + 审批」收件箱（#Pxx）</h2>
+              <span class="pill">QQ 群回复「批准 #P01」或在此一键审批</span>
+            </div>
+            <div id="museApprovalsList" class="admin-list">
+              <div class="empty-hint">暂无待审批或近期计划单</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>后台自主长任务（#Mxx · 不阻塞主群聊）</h2>
+              <span class="pill">支持群内「后台帮我…」「任务进度」「取消任务 #M01」</span>
+            </div>
+            <div class="btn-group" style="margin-bottom: 12px;">
+              <input type="text" id="museTaskGoal" placeholder="输入复杂多步目标，如：深度调研最新式神并制作一份攻略PPT和Excel对比表发群里" style="flex: 1;" />
+              <button type="button" class="btn btn-primary btn-sm" id="btnSubmitMuseTask">提交后台任务</button>
+            </div>
+            <div id="museTasksList" class="admin-list">
+              <div class="empty-hint">暂无后台任务记录</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>持续盯梢哨兵（#Wxx · 增量变化主动播报）</h2>
+              <span class="pill">支持群内「帮我盯着 阴阳师新式神官宣，有更新报我」</span>
+            </div>
+            <div class="form-grid" style="margin-bottom: 12px;">
+              <div class="field">
+                <label for="museWatchTarget">盯梢关键词或监控网址</label>
+                <input type="text" id="museWatchTarget" placeholder="如：阴阳师 新式神 官宣 或 https://yys.163.com/news/" />
+              </div>
+              <div class="field">
+                <label for="museWatchInterval">巡检间隔（分钟，15~1440）</label>
+                <div class="btn-group">
+                  <input type="number" id="museWatchInterval" min="15" max="1440" value="120" style="width: 110px;" />
+                  <button type="button" class="btn btn-primary btn-sm" id="btnCreateMuseWatcher">新增盯梢哨兵</button>
+                </div>
+              </div>
+            </div>
+            <div id="museWatchersList" class="admin-list">
+              <div class="empty-hint">暂无持续盯梢哨兵</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>深度人物记忆档案墙 &amp; 多线程专题子会话</h2>
+              <span class="pill">支持群内「记住我…」「你记得关于我的什么」「#专题名 内容」</span>
+            </div>
+            <div class="sub-box" style="margin-bottom: 14px;">
+              <div class="sub-box-title">手工补充一条人物记忆</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="museMemUserId">用户 QQ 号（留空默认哥哥）</label>
+                  <input type="text" id="museMemUserId" placeholder="留空自动绑定哥哥 ownerUserId" />
+                </div>
+                <div class="field">
+                  <label for="museMemUserName">称呼 / 昵称</label>
+                  <input type="text" id="museMemUserName" placeholder="如：哥哥 / tomoe" />
+                </div>
+                <div class="field">
+                  <label for="museMemCategory">记忆分类</label>
+                  <select id="museMemCategory">
+                    <option value="preference">偏好习惯</option>
+                    <option value="fact">个人属性</option>
+                    <option value="commitment">约定待办</option>
+                    <option value="note">互动备注</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="museMemContent">记忆内容</label>
+                  <div class="btn-group">
+                    <input type="text" id="museMemContent" placeholder="如：主玩阴阳师斗技先手队，常问成都天气" style="flex: 1;" />
+                    <button type="button" class="btn btn-primary btn-sm" id="btnSaveMuseMem">写入记忆</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="museMemList" class="admin-list" style="margin-bottom: 16px;">
+              <div class="empty-hint">暂无结构化人物记忆</div>
+            </div>
+            <div class="sub-box-title" style="margin-bottom: 8px;">多线程专题子会话（Side Chats）</div>
+            <div id="museThreadsList" class="admin-list">
+              <div class="empty-hint">暂无专题子会话</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>语音交互配置（ASR 听懂语音 / TTS 语音回复）</h2>
+              <button type="button" class="btn btn-outline btn-sm" id="btnTestVoice">合成测试语音</button>
+            </div>
+            <p class="console-hint">
+              语音回复默认「智能按需」（收到语音或要求「用语音说/念给我听」时发送 QQ 语音条），复用内置 NapCat 原生转码，免装 FFmpeg。ASR 推荐硅基流动免费 <code>FunAudioLLM/SenseVoiceSmall</code>。
+            </p>
+            <div class="form-grid">
+              <div class="field">
+                <label for="voiceReplyMode">语音回复触发方式</label>
+                <select id="voiceReplyMode">
+                  <option value="smart">智能按需（推荐：收语音或要求念出来时发语音）</option>
+                  <option value="always">每次文字回复都附带语音条</option>
+                  <option value="off">关闭语音回复（仅发文字）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="voiceTtsProvider">TTS 合成引擎</label>
+                <select id="voiceTtsProvider">
+                  <option value="auto">自动（有 OpenAI/CosyVoice Key 优先，否则走免费 Edge / SAPI）</option>
+                  <option value="edge">微软 Edge 免费神经语音（免 Key）</option>
+                  <option value="openai">OpenAI 兼容 TTS（CosyVoice2 / GPT-SoVITS / tts-1）</option>
+                  <option value="sapi">Windows 本地离线语音（SAPI5）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="voiceEdgeVoice">Edge 声线名（免费模式）</label>
+                <input type="text" id="voiceEdgeVoice" placeholder="zh-CN-XiaoyiNeural" />
+              </div>
+              <div class="field">
+                <label for="voiceTtsUrl">OpenAI 兼容 TTS 地址（可选）</label>
+                <input type="text" id="voiceTtsUrl" placeholder="https://api.siliconflow.cn/v1/audio/speech" />
+              </div>
+              <div class="field">
+                <label for="voiceTtsApiKey">TTS API Key（同主机可留空复用大模型 Key）</label>
+                <div class="input-eye">
+                  <input type="password" id="voiceTtsApiKey" placeholder="留空自动复用或走 Edge 免费语音" autocomplete="off" />
+                  <button type="button" class="eye-btn" data-target="voiceTtsApiKey">显示</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="voiceTtsModel">TTS 模型与音色（model / voice）</label>
+                <div class="btn-group">
+                  <input type="text" id="voiceTtsModel" placeholder="FunAudioLLM/CosyVoice2-0.5B" style="flex: 1;" />
+                  <input type="text" id="voiceTtsVoice" placeholder="FunAudioLLM/CosyVoice2-0.5B:anna" style="flex: 1;" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="voiceAsrUrl">语音识别 ASR 地址（OpenAI Whisper 兼容）</label>
+                <input type="text" id="voiceAsrUrl" placeholder="https://api.siliconflow.cn/v1/audio/transcriptions" />
+              </div>
+              <div class="field">
+                <label for="voiceAsrApiKey">ASR API Key（与大模型同主机可留空复用）</label>
+                <div class="input-eye">
+                  <input type="password" id="voiceAsrApiKey" placeholder="sk-..." autocomplete="off" />
+                  <button type="button" class="eye-btn" data-target="voiceAsrApiKey">显示</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="voiceAsrModel">ASR 识别模型名</label>
+                <input type="text" id="voiceAsrModel" placeholder="FunAudioLLM/SenseVoiceSmall" />
+              </div>
+              <div class="field">
+                <label>开关</label>
+                <div class="btn-group">
+                  <label><input type="checkbox" id="swVoiceTts" checked /> 启用语音回复</label>
+                  <label><input type="checkbox" id="swVoiceAsr" checked /> 启用语音识别</label>
+                </div>
+              </div>
+            </div>
+            <pre class="test-result hidden" id="voiceTestResult" style="white-space: pre-wrap; font-family: inherit;"></pre>
+            <audio id="voicePreviewAudio" controls class="hidden" style="margin-top: 10px; width: 100%;"></audio>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>外部 MCP 工具生态（Model Context Protocol）</h2>
+              <label style="font-size: 13px;"><input type="checkbox" id="swMcpEnabled" checked /> 启用 MCP 扩展</label>
+            </div>
+            <p class="console-hint">
+              支持接入任意标准 <strong>Streamable HTTP / SSE</strong> 远程 MCP 服务或本机 <strong>stdio</strong> MCP 服务（仅限管理员在此手动配置）。将安全级别设为「需计划审批」时，穹调用该服务的工具前会自动生成 <code>#Pxx</code> 计划单等你批准。
+            </p>
+            <div id="mcpServerList" class="admin-list" style="margin-bottom: 14px;">
+              <div class="empty-hint">暂未添加外部 MCP 服务</div>
+            </div>
+            <div class="sub-box">
+              <div class="sub-box-title">添加外部 MCP 服务（添加后记得点右上角「保存配置」）</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="mcpName">服务简称（英文/数字）</label>
+                  <input type="text" id="mcpName" placeholder="如：notion / github / local_tools" />
+                </div>
+                <div class="field">
+                  <label for="mcpTransport">传输协议</label>
+                  <select id="mcpTransport">
+                    <option value="http">Streamable HTTP / SSE 远程服务</option>
+                    <option value="stdio">本地 stdio 命令行服务</option>
+                  </select>
+                </div>
+                <div class="field" id="wrapMcpUrl">
+                  <label for="mcpUrl">HTTP Endpoint URL（HTTP 模式）</label>
+                  <input type="text" id="mcpUrl" placeholder="https://example.com/mcp" />
+                </div>
+                <div class="field" id="wrapMcpAuth">
+                  <label for="mcpAuthHeader">Authorization Header（可选）</label>
+                  <input type="password" id="mcpAuthHeader" placeholder="Bearer xxx" autocomplete="off" />
+                </div>
+                <div class="field hidden" id="wrapMcpCmd">
+                  <label for="mcpCommand">本地命令与参数（仅 stdio 模式）</label>
+                  <div class="btn-group">
+                    <input type="text" id="mcpCommand" placeholder="python / npx" style="width: 110px;" />
+                    <input type="text" id="mcpArgs" placeholder="参数用空格分隔" style="flex: 1;" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="mcpApproval">安全审批级别</label>
+                  <select id="mcpApproval">
+                    <option value="auto">自动执行（只读查询类推荐）</option>
+                    <option value="confirm">需「计划 + 审批」（写操作/高风险推荐）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-group" style="margin-top: 10px;">
+                <button type="button" class="btn btn-outline btn-sm" id="btnTestMcpServer">测试连接并发现工具</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnAddMcpServer">添加到 MCP 列表</button>
+              </div>
+              <pre class="test-result hidden" id="mcpTestResult" style="white-space: pre-wrap; font-family: inherit;"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: 运行控制与日志 -->
+        <section class="tab-panel" id="tab-console">
+          <div class="card">
+            <div class="card-head">
+              <h2>机器人实时控制台</h2>
+              <div class="btn-group">
+                <button class="btn btn-primary btn-sm" id="btnConsoleStart">启动机器人</button>
+                <button class="btn btn-danger btn-sm" id="btnConsoleStop">停止机器人</button>
+                <button class="btn btn-outline btn-sm" id="btnRefreshLogs">刷新日志</button>
+              </div>
+            </div>
+            <p class="console-hint">填完配置并保存后，可直接在这里启动机器人并实时查看连接状态与消息日志。关闭本设置面板窗口不会破坏已保存的配置文件。</p>
+            <pre class="log-viewer" id="logViewer">尚未启动机器人，点击上方「启动机器人」即可运行...</pre>
+          </div>
+        </section>
+
+        <!-- TAB 8: 捐赠支持 -->
+        <section class="tab-panel" id="tab-donate">
+          <div class="card">
+            <div class="card-head">
+              <h2>支持作者继续开发 ❤️</h2>
+              <span class="pill">用爱发电</span>
+            </div>
+            <p class="donate-intro" id="donateIntro">如果春日野穹给你和群友带来了帮助或快乐，欢迎请作者喝杯奶茶。捐赠完全自愿，不影响任何功能使用与后续更新。</p>
+            <div class="donate-grid" id="donateGrid">
+              <div class="donate-item">
+                <div class="donate-badge alipay">支付宝</div>
+                <img class="donate-qr" src="/assets/donate/alipay.jpg" alt="支付宝收款码" loading="lazy" />
+                <div class="donate-note">打开支付宝「扫一扫」，或保存图片后从相册识别</div>
+                <a class="btn btn-outline btn-sm" href="/assets/donate/alipay.jpg" download="alipay-donate.jpg">保存收款码</a>
+              </div>
+            </div>
+            <p class="donate-tip">如需补充微信收款码或爱发电链接，可编辑 <code>web/assets/donate/donate.json</code> 并将图片放到 <code>web/assets/donate/</code> 目录。</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="disconnect-banner hidden" id="disconnectBanner" role="alert">⚠️ 与本地设置面板服务断开连接，正在自动重连…（若已关闭面板窗口，请重新双击「启动设置面板.bat」）</div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "roles": {
+    "owner": {
+      "id": "owner",
+      "name": "主人",
+      "addressAs": "主人",
+      "aliases": ["主人"],
+      "tier": "special",
+      "privileged": true,
+      "exclusiveGlobal": true,
+      "speakerPrompt": "【对方身份】\n对方是系统核验的特权用户，态度礼貌亲切。",
+      "targetPrompt": "【被 @ 的对象】\n被提到的是系统核验的特权用户。",
+      "nonMatchPrompt": "【身份提醒】\n当前说话人是普通群友。",
+      "impersonationPatterns": [],
+      "identityConfirmLines": ["系统已核验你的身份，你好！"],
+      "rudeGuardPattern": ""
+    }
+  }
+}

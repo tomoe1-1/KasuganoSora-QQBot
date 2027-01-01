@@ -1,0 +1,83 @@
+{
+  "protocol": "onebot",
+  "personaDir": "persona",
+  "onebot": {
+    "wsUrl": "ws://127.0.0.1:3001",
+    "httpUrl": "http://127.0.0.1:3000",
+    "accessToken": "",
+    "selfId": ""
+  },
+  "official": {
+    "appId": "YOUR_APP_ID",
+    "clientSecret": "YOUR_CLIENT_SECRET"
+  },
+  "llm": {
+    "apiUrl": "https://api.deepseek.com/chat/completions",
+    "apiKey": "",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "model": "deepseek-chat",
+    "fastModel": "deepseek-chat",
+    "visionModel": "deepseek-chat",
+    "timeout": 30
+  },
+  "search": {
+    "provider": "auto",
+    "apiKey": "",
+    "apiKeyEnv": "",
+    "endpoint": "",
+    "freshnessDays": 14
+  },
+  "muse": {
+    "enabled": true,
+    "autoExtractMemory": true,
+    "planApprovalForAiHighRisk": true,
+    "privateChatMode": "owner",
+    "morningBriefEnabled": false,
+    "morningBriefTime": "08:30",
+    "watcherQuietStart": "23:00",
+    "watcherQuietEnd": "08:00"
+  },
+  "voice": {
+    "ttsEnabled": true,
+    "replyMode": "smart",
+    "ttsProvider": "auto",
+    "edgeVoice": "zh-CN-XiaoyiNeural",
+    "ttsUrl": "",
+    "ttsApiKey": "",
+    "ttsApiKeyEnv": "",
+    "ttsModel": "FunAudioLLM/CosyVoice2-0.5B",
+    "ttsVoice": "FunAudioLLM/CosyVoice2-0.5B:anna",
+    "asrEnabled": true,
+    "asrUrl": "",
+    "asrApiKey": "",
+    "asrApiKeyEnv": "",
+    "asrModel": "FunAudioLLM/SenseVoiceSmall"
+  },
+  "mcp": {
+    "enabled": true,
+    "servers": []
+  },
+  "groupId": "YOUR_MAIN_GROUP_ID",
+  "testGroupIds": [],
+  "dailyGroupIds": [],
+  "extraGroupIds": [],
+  "ownerUserId": "YOUR_OWNER_QQ_OR_OPENID",
+  "reminderAllowAll": true,
+  "helpUrl": "",
+  "maxChars": 1500,
+  "proactive": false,
+  "bili": false,
+  "goodnight": true,
+  "holiday": true,
+  "welcome": true,
+  "chatWindow": ["08:00", "22:30"],
+  "proactiveGroupsExclude": [],
+  "biliGroups": [],
+  "groupNames": {},
+  "forumGuildId": "",
+  "forumImageChannelId": "",
+  "forumMemeChannelId": "",
+  "forumCommentChannelIds": [],
+  "cloudbaseEnv": "",
+  "cloudbaseDomain": ""
+}
